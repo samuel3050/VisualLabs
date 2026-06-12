@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "shop": "Shop",
+    "automotive": "Automotive",
+    "modernArt": "Moderne Kunst",
+    "street": "Street",
+    "design": "Design",
+    "cart": "Warenkorb",
+    "about": "Über uns"
+  },
+  "hero": {
+    "tagline": "Premium Poster Kunst",
+    "subtitle": "Kuratierte Drucke für anspruchsvolle Interieurs. Auf Bestellung gedruckt. Versand aus Europa.",
+    "cta": "Kollektion entdecken",
+    "ctaSecondary": "Automotive ansehen"
+  },
+  "home": {
+    "categories": "Kategorien",
+    "featuredProducts": "Ausgewählte Produkte",
+    "viewAll": "Alle ansehen",
+    "newArrivals": "Neuheiten",
+    "craftedWith": "Mit Präzision gefertigt"
+  },
+  "product": {
+    "selectSize": "Größe wählen",
+    "selectFrame": "Rahmen wählen",
+    "addToCart": "In den Warenkorb",
+    "noFrame": "Ohne Rahmen",
+    "whiteFrame": "Weißer Rahmen",
+    "blackFrame": "Schwarzer Rahmen",
+    "woodFrame": "Holzrahmen",
+    "darkWoodFrame": "Dunkler Holzrahmen",
+    "description": "Premium Kunstdruck auf 200g/m² Mattepapier. Auf Bestellung produziert und innerhalb von 3–5 Werktagen versendet.",
+    "shipping": "Kostenloser Versand ab €75",
+    "returns": "30 Tage Rückgabe"
+  },
+  "cart": {
+    "title": "Warenkorb",
+    "empty": "Dein Warenkorb ist leer",
+    "emptyDesc": "Entdecke unsere Premium Poster Kollektion.",
+    "browse": "Kollektion entdecken",
+    "subtotal": "Zwischensumme",
+    "checkout": "Zur Kasse",
+    "remove": "Entfernen",
+    "qty": "Menge"
+  },
+  "checkout": {
+    "title": "Kasse",
+    "processing": "Wird verarbeitet..."
+  },
+  "confirmation": {
+    "title": "Bestellung bestätigt",
+    "subtitle": "Vielen Dank für deine Bestellung!",
+    "message": "Wir haben deine Bestellung erhalten und beginnen bald mit der Produktion. Du erhältst eine E-Mail-Bestätigung.",
+    "orderNumber": "Bestellnummer",
+    "backHome": "Zurück zum Shop",
+    "estimatedDelivery": "Voraussichtliche Lieferzeit: 5–10 Werktage"
+  },
+  "footer": {
+    "tagline": "Premium Poster. Österreichisches Design.",
+    "shop": "Shop",
+    "legal": "Rechtliches",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "imprint": "Impressum",
+    "copyright": "© 2024 VISUALLABS. Alle Rechte vorbehalten."
+  }
+}

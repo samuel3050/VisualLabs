@@ -1,0 +1,68 @@
+{
+  "nav": {
+    "shop": "Shop",
+    "automotive": "Automotive",
+    "modernArt": "Modern Art",
+    "street": "Street",
+    "design": "Design",
+    "cart": "Cart",
+    "about": "About"
+  },
+  "hero": {
+    "tagline": "Premium Poster Art",
+    "subtitle": "Curated prints for discerning interiors. Printed on demand. Shipped from Europe.",
+    "cta": "Explore Collection",
+    "ctaSecondary": "View Automotive"
+  },
+  "home": {
+    "categories": "Categories",
+    "featuredProducts": "Featured Products",
+    "viewAll": "View All",
+    "newArrivals": "New Arrivals",
+    "craftedWith": "Crafted with precision"
+  },
+  "product": {
+    "selectSize": "Select Size",
+    "selectFrame": "Select Frame",
+    "addToCart": "Add to Cart",
+    "noFrame": "No Frame",
+    "whiteFrame": "White Frame",
+    "blackFrame": "Black Frame",
+    "woodFrame": "Wood Frame",
+    "darkWoodFrame": "Dark Wood Frame",
+    "description": "Premium art print on 200gsm matte paper. Produced on demand and shipped within 3–5 business days.",
+    "shipping": "Free shipping on orders over €75",
+    "returns": "30-day returns"
+  },
+  "cart": {
+    "title": "Your Cart",
+    "empty": "Your cart is empty",
+    "emptyDesc": "Discover our premium poster collection.",
+    "browse": "Browse Collection",
+    "subtotal": "Subtotal",
+    "checkout": "Proceed to Checkout",
+    "remove": "Remove",
+    "qty": "Qty"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "processing": "Processing..."
+  },
+  "confirmation": {
+    "title": "Order Confirmed",
+    "subtitle": "Thank you for your order!",
+    "message": "We've received your order and will start production shortly. You'll receive an email confirmation.",
+    "orderNumber": "Order Number",
+    "backHome": "Back to Shop",
+    "estimatedDelivery": "Estimated Delivery: 5–10 business days"
+  },
+  "footer": {
+    "tagline": "Premium posters. Austrian design.",
+    "shop": "Shop",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "imprint": "Imprint",
+    "copyright": "© 2024 VISUALLABS. All rights reserved."
+  }
+}

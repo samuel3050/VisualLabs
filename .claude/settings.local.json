@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx create-next-app@14 . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --no-git)",
+      "Bash(curl -s -H \"X-API-KEY: e1d30ea0-0912-4b2a-bd23-1f0fe6207982-3a499096-4eff-439d-b811-1bc29f5b550a:1935bf78-bf6d-4b27-9ec9-ea1274d9ffb6\" \"https://ecommerce.gelatoapis.com/v1/stores/8d304022-44f6-4cc6-b6fb-0694eb74af43/products/d820454e-754e-443d-97ad-3f62a1eae65c\")",
+      "Bash(python3 -c ' *)",
+      "Bash(# Find the best hero image - let's check the framed poster image *)",
+      "Bash(cp \"/c/Users/samue/Downloads/lucid-origin_A_cinematic_vertical_marketing_video_for_a_premium_automotive_poster_brand._Scen-0.jpg\" \"public/hero.jpg\")",
+      "Bash(cp \"/c/Users/samue/Downloads/Leaning-Living-Room-White_Wall_Dark_Wood-1.jpeg\" \"public/hero-room.jpg\")",
+      "Bash(npx tsc *)"
+    ]
+  }
+}
