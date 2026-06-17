@@ -177,10 +177,10 @@ function MarqueeStrip({ isDE }: { isDE: boolean }) {
 
 /* ─── COLLECTIONS ────────────────────────────────────────────────────────────── */
 const CATEGORY_META: Record<string, { img: string; pos: string; subEn: string; subDe: string }> = {
-  automotive:   { img: "/poster-automotive.jpg", pos: "center top",   subEn: "Iconic machines", subDe: "Ikonische Maschinen" },
-  "modern-art": { img: "/poster-modern-art.jpg", pos: "center center", subEn: "Bold & abstract", subDe: "Mutig & abstrakt"   },
-  street:       { img: "/poster-street.jpg",     pos: "center top",   subEn: "Urban & raw",     subDe: "Urban & roh"        },
-  design:       { img: "/poster-design.jpg",     pos: "right top",    subEn: "Form & function", subDe: "Form & Funktion"    },
+  automotive:   { img: "/cat-automotive.jpg", pos: "center top",    subEn: "Iconic machines", subDe: "Ikonische Maschinen" },
+  "modern-art": { img: "/cat-modern-art.jpg", pos: "center center", subEn: "Bold & abstract", subDe: "Mutig & abstrakt"   },
+  street:       { img: "/cat-street.jpg",     pos: "center center", subEn: "Urban & raw",     subDe: "Urban & roh"        },
+  design:       { img: "/cat-design.jpg",     pos: "center top",    subEn: "Form & function", subDe: "Form & Funktion"    },
 };
 
 function CollectionsSection({ locale, isDE }: { locale: string; isDE: boolean }) {
@@ -204,40 +204,38 @@ function CollectionsSection({ locale, isDE }: { locale: string; isDE: boolean })
           </Link>
         </AnimateInView>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {CATEGORIES.map((cat, i) => {
             const meta = CATEGORY_META[cat.id] ?? CATEGORY_META.automotive;
             return (
               <AnimateInView key={cat.id} delay={i * 0.08}>
                 <Link href={`/${locale}/shop/${cat.id}`} className="group block">
-                  {/* Checkered backdrop with the poster inset (margin = checkered border) */}
-                  <div className="bg-checkered rounded-sm border border-border p-3 sm:p-4">
-                    <div className="relative aspect-[3/4] overflow-hidden bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)] ring-1 ring-black/5">
-                      <Image
-                        src={meta.img}
-                        alt={isDE ? cat.label_de : cat.label}
-                        fill
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        style={{ objectPosition: meta.pos }}
-                        sizes="(max-width: 1024px) 50vw, 25vw"
-                      />
-                    </div>
-                  </div>
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-bg-soft shadow-[0_6px_24px_rgba(0,0,0,0.09)] transition-all duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_48px_rgba(0,0,0,0.18)]">
+                    <Image
+                      src={meta.img}
+                      alt={isDE ? cat.label_de : cat.label}
+                      fill
+                      className="object-cover transition-transform duration-[800ms] ease-out group-hover:scale-[1.06]"
+                      style={{ objectPosition: meta.pos }}
+                      sizes="(max-width: 1024px) 50vw, 25vw"
+                    />
+                    {/* Gradient for legibility (also masks busy lower edges) */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
 
-                  {/* Label below the card */}
-                  <div className="mt-4 flex items-center justify-between px-1">
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-muted">
+                    {/* Label */}
+                    <div className="absolute inset-x-0 bottom-0 p-5">
+                      <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.32em] text-white/65">
                         {isDE ? meta.subDe : meta.subEn}
                       </p>
-                      <p className="mt-0.5 text-base font-black uppercase leading-none tracking-tight text-ink">
-                        {isDE ? cat.label_de : cat.label}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-lg font-black uppercase leading-none tracking-tight text-white sm:text-xl">
+                          {isDE ? cat.label_de : cat.label}
+                        </p>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-all duration-300 group-hover:border-gold group-hover:bg-gold">
+                          <ArrowRight size={14} />
+                        </span>
+                      </div>
                     </div>
-                    <ArrowRight
-                      size={15}
-                      className="shrink-0 text-muted transition-all duration-300 group-hover:translate-x-1 group-hover:text-gold"
-                    />
                   </div>
                 </Link>
               </AnimateInView>
