@@ -39,9 +39,9 @@ export default async function HomePage({ params }: { params: { locale: string } 
 /* ─── HERO ──────────────────────────────────────────────────────────────────── */
 function HeroSection({ isDE, locale }: { isDE: boolean; locale: string }) {
   return (
-    <section className="relative grid min-h-[calc(100vh-44px)] grid-cols-1 lg:grid-cols-[47%_53%]">
+    <section className="relative grid grid-cols-1 pt-[104px] lg:grid-cols-[48%_52%] lg:pt-[104px]">
       {/* Left — editorial text column */}
-      <div className="order-2 flex flex-col justify-center bg-white px-6 pb-16 pt-12 sm:px-10 lg:order-1 lg:px-16 lg:py-24 xl:px-24">
+      <div className="order-2 flex flex-col justify-center bg-white px-6 pb-16 pt-12 sm:px-10 lg:order-1 lg:h-[calc(100vh-104px)] lg:min-h-[540px] lg:max-h-[720px] lg:px-14 lg:py-0 xl:px-20">
         <p
           className="hero-text mb-7 text-[10px] font-semibold uppercase tracking-[0.45em] text-gold"
           style={{ animationDelay: "0.05s" }}
@@ -50,7 +50,7 @@ function HeroSection({ isDE, locale }: { isDE: boolean; locale: string }) {
         </p>
 
         <h1
-          className="hero-text mb-8 text-[clamp(2.9rem,6vw,5.8rem)] font-black uppercase leading-[0.9] tracking-tighter text-ink"
+          className="hero-text mb-7 text-[clamp(2.4rem,4.6vw,4.6rem)] font-black uppercase leading-[0.92] tracking-tighter text-ink"
           style={{ animationDelay: "0.15s" }}
         >
           {isDE ? (
@@ -118,7 +118,7 @@ function HeroSection({ isDE, locale }: { isDE: boolean; locale: string }) {
       </div>
 
       {/* Right — gallery banner */}
-      <div className="relative order-1 min-h-[60vh] overflow-hidden lg:order-2 lg:min-h-full">
+      <div className="relative order-1 h-[48vh] min-h-[340px] overflow-hidden lg:order-2 lg:h-[calc(100vh-104px)] lg:min-h-[540px] lg:max-h-[720px]">
         <Image
           src="/hero-banner.jpg"
           alt={isDE ? "Galeriewand mit gerahmten Premium-Postern" : "Gallery wall of framed premium posters"}
@@ -587,7 +587,7 @@ function NewsletterSection({ isDE }: { isDE: boolean }) {
             <br />
             Art Community
           </h2>
-          <p className="mx-auto mb-10 max-w-sm text-base leading-relaxed text-white/45">
+          <p className="mx-auto mb-10 max-w-sm text-base leading-relaxed text-white/65">
             {isDE
               ? "Exklusive Angebote, neue Kollektionen und Designinspirationen — direkt in dein Postfach."
               : "Exclusive offers, new collection drops, and design inspiration — delivered to your inbox."}
@@ -596,7 +596,7 @@ function NewsletterSection({ isDE }: { isDE: boolean }) {
 
         <AnimateInView delay={0.15}>
           <NewsletterForm isDE={isDE} />
-          <p className="mt-5 text-[10px] uppercase tracking-wider text-white/20">
+          <p className="mt-5 text-[10px] uppercase tracking-wider text-white/40">
             {isDE ? "Kein Spam. Jederzeit abmeldbar." : "No spam. Unsubscribe anytime."}
           </p>
         </AnimateInView>

@@ -7,6 +7,7 @@ import { ShoppingBag, Menu, X, Globe, Search, User } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useCart } from "@/lib/cart-store";
+import SearchOverlay from "@/components/SearchOverlay";
 
 const categories = [
   { id: "automotive",  key: "automotive" as const },
@@ -20,6 +21,7 @@ export default function Navbar({ locale }: { locale: string }) {
   const { itemCount, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
 
   const otherLocale = locale === "de" ? "en" : "de";
@@ -84,21 +86,23 @@ export default function Navbar({ locale }: { locale: string }) {
             {/* Right: icon cluster */}
             <div className="ml-auto flex items-center gap-0.5">
               {/* Search */}
-              <Link
-                href={`/${locale}/shop/automotive`}
+              <button
+                onClick={() => setSearchOpen(true)}
                 aria-label="Search"
                 className="rounded-sm p-2.5 text-ink-soft transition-colors hover:text-gold"
               >
                 <Search size={18} strokeWidth={1.6} />
-              </Link>
+              </button>
 
               {/* Account */}
-              <button
+              <Link
+                href={`/${locale}/account`}
                 aria-label="Account"
                 className="rounded-sm p-2.5 text-ink-soft transition-colors hover:text-gold"
+                onClick={() => setMobileOpen(false)}
               >
                 <User size={18} strokeWidth={1.6} />
-              </button>
+              </Link>
 
               {/* Language switcher */}
               <Link
@@ -150,6 +154,17 @@ export default function Navbar({ locale }: { locale: string }) {
                   <span className="text-xs text-muted">→</span>
                 </Link>
               ))}
+              <Link
+                href={`/${locale}/account`}
+                className="flex items-center justify-between border-b border-border py-4 text-sm text-ink-soft transition-colors hover:text-gold"
+                onClick={() => setMobileOpen(false)}
+              >
+                <span className="flex items-center gap-2 font-medium tracking-wide">
+                  <User size={15} strokeWidth={1.6} />
+                  {locale === "de" ? "Konto" : "Account"}
+                </span>
+                <span className="text-xs text-muted">→</span>
+              </Link>
               <div className="flex items-center justify-between pt-4">
                 <Link
                   href={switchLocalePath}
@@ -164,6 +179,9 @@ export default function Navbar({ locale }: { locale: string }) {
           </div>
         )}
       </header>
+
+      {/* Search overlay */}
+      <SearchOverlay locale={locale} open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
 }

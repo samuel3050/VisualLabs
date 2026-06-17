@@ -1,45 +1,76 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 export default function NewsletterForm({ isDE }: { isDE: boolean }) {
   const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (email.trim()) setSubmitted(true);
+    if (!email.trim() || status === "loading") return;
+
+    setStatus("loading");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, locale: isDE ? "de" : "en" }),
+      });
+      setStatus(res.ok ? "success" : "error");
+    } catch {
+      setStatus("error");
+    }
   }
 
-  if (submitted) {
+  if (status === "success") {
     return (
-      <p className="text-sm text-gold font-semibold tracking-wide py-4">
+      <p className="py-4 text-sm font-semibold tracking-wide text-gold">
         {isDE ? "✓ Danke! Willkommen in der Community." : "✓ Thank you! Welcome to the community."}
       </p>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto"
-    >
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder={isDE ? "Deine E-Mail-Adresse" : "Your email address"}
-        required
-        className="flex-1 bg-white/8 border border-white/15 text-white placeholder:text-white/30 px-5 py-4 text-sm focus:outline-none focus:border-gold/60 transition-colors min-w-0"
-      />
-      <button
-        type="submit"
-        className="bg-gold hover:bg-gold-light text-white px-7 py-4 text-[11px] font-bold tracking-[0.2em] uppercase transition-colors duration-200 flex items-center justify-center gap-2 flex-shrink-0"
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto flex max-w-md flex-col gap-2 sm:flex-row"
       >
-        {isDE ? "ABONNIEREN" : "SUBSCRIBE"}
-        <ArrowRight size={12} />
-      </button>
-    </form>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (status === "error") setStatus("idle");
+          }}
+          placeholder={isDE ? "Deine E-Mail-Adresse" : "Your email address"}
+          required
+          className="min-w-0 flex-1 border border-white bg-white px-5 py-4 text-sm text-ink transition-colors placeholder:text-muted focus:border-gold focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className="flex flex-shrink-0 items-center justify-center gap-2 bg-gold px-7 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-white transition-colors duration-200 hover:bg-gold-light disabled:opacity-60"
+        >
+          {status === "loading" ? (
+            <Loader2 size={14} className="animate-spin" />
+          ) : (
+            <>
+              {isDE ? "ABONNIEREN" : "SUBSCRIBE"}
+              <ArrowRight size={12} />
+            </>
+          )}
+        </button>
+      </form>
+      {status === "error" && (
+        <p className="mt-3 text-xs text-red-400">
+          {isDE
+            ? "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+            : "Something went wrong. Please try again."}
+        </p>
+      )}
+    </>
   );
 }
