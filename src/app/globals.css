@@ -23,24 +23,13 @@ body {
 }
 
 /* Scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-}
-::-webkit-scrollbar-track {
-  background: #f5f5f5;
-}
-::-webkit-scrollbar-thumb {
-  background: #d0d0d0;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #c8a96e;
-}
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #f5f5f5; }
+::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #c8a96e; }
 
 /* Gold underline hover */
-.gold-underline {
-  position: relative;
-}
+.gold-underline { position: relative; }
 .gold-underline::after {
   content: "";
   position: absolute;
@@ -51,20 +40,35 @@ body {
   background: #c8a96e;
   transition: width 0.25s ease;
 }
-.gold-underline:hover::after {
-  width: 100%;
+.gold-underline:hover::after { width: 100%; }
+
+/* Aspect ratios */
+.aspect-poster { aspect-ratio: 3 / 4; }
+
+/* Marquee */
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: marquee 35s linear infinite;
+  will-change: transform;
 }
 
-.aspect-poster {
-  aspect-ratio: 3 / 4;
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
 }
 
-/* Poster mockup tilt helpers */
+/* Tilt helpers */
 .tilt-left  { transform: rotate(-4deg); }
 .tilt-right { transform: rotate(4deg); }
 
-/* Input focus ring override */
-input:focus, select:focus, textarea:focus {
+/* Input focus */
+input:focus,
+select:focus,
+textarea:focus {
   outline: none;
   box-shadow: 0 0 0 2px #c8a96e40;
 }
+
+/* Smooth image transitions */
+img { transition: transform 0.7s ease; }

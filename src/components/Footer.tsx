@@ -1,37 +1,57 @@
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 export default function Footer({ locale }: { locale: string }) {
-  const t = useTranslations("footer");
   const isDE = locale === "de";
 
   return (
-    <footer className="bg-surface-2 border-t border-border mt-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+    <footer className="bg-[#0d0d0d] text-white">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-20 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
+
           {/* Brand */}
-          <div className="md:col-span-1">
-            <span className="text-xl font-bold tracking-[0.15em] text-ink">
-              VISUAL <span className="text-gold">LABS</span>
+          <div className="md:col-span-4">
+            <span className="font-bold tracking-[0.3em] text-base">
+              VISUAL<span className="text-gold">LABS</span>
             </span>
-            <p className="mt-3 text-sm text-muted leading-relaxed max-w-[200px]">
-              {t("tagline")}
+            <p className="mt-4 text-sm text-white/35 leading-relaxed max-w-[220px]">
+              {isDE
+                ? "Premium Wandkunst. Kuratierte Designs, in Europa produziert."
+                : "Premium wall art. Curated designs, crafted in Europe."}
             </p>
-            <div className="mt-4 flex gap-3">
-              <div className="w-8 h-5 bg-border rounded-sm" title="Visa" />
-              <div className="w-8 h-5 bg-border rounded-sm" title="Mastercard" />
-              <div className="w-8 h-5 bg-border rounded-sm" title="PayPal" />
+
+            {/* Social */}
+            <div className="mt-6 flex gap-2">
+              {["IG", "TT", "IN"].map((s) => (
+                <span
+                  key={s}
+                  className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-white/25 text-[9px] font-bold tracking-widest"
+                >
+                  {s}
+                </span>
+              ))}
+            </div>
+
+            {/* Payment */}
+            <div className="mt-6 flex gap-2">
+              {["VISA", "MC", "PP"].map((p) => (
+                <div
+                  key={p}
+                  className="h-6 w-10 rounded border border-white/8 bg-white/4 flex items-center justify-center"
+                >
+                  <span className="text-[8px] text-white/25 font-bold">{p}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Shop */}
-          <div>
-            <h4 className="text-xs tracking-widest uppercase text-ink font-semibold mb-4">
-              {t("shop")}
+          {/* Collections */}
+          <div className="md:col-span-2">
+            <h4 className="text-[9px] tracking-[0.35em] uppercase text-white/25 font-semibold mb-5">
+              {isDE ? "Kollektionen" : "Collections"}
             </h4>
-            <ul className="space-y-2.5">
+            <ul className="space-y-3">
               {[
-                { id: "automotive", label: isDE ? "Automotive" : "Automotive" },
+                { id: "automotive", label: "Automotive" },
                 { id: "modern-art", label: isDE ? "Moderne Kunst" : "Modern Art" },
                 { id: "street", label: "Street" },
                 { id: "design", label: "Design" },
@@ -39,7 +59,7 @@ export default function Footer({ locale }: { locale: string }) {
                 <li key={cat.id}>
                   <Link
                     href={`/${locale}/shop/${cat.id}`}
-                    className="text-sm text-muted hover:text-gold transition-colors"
+                    className="text-sm text-white/45 hover:text-white transition-colors"
                   >
                     {cat.label}
                   </Link>
@@ -48,50 +68,53 @@ export default function Footer({ locale }: { locale: string }) {
             </ul>
           </div>
 
-          {/* Info */}
-          <div>
-            <h4 className="text-xs tracking-widest uppercase text-ink font-semibold mb-4">
-              {t("legal")}
+          {/* Legal */}
+          <div className="md:col-span-2">
+            <h4 className="text-[9px] tracking-[0.35em] uppercase text-white/25 font-semibold mb-5">
+              Legal
             </h4>
-            <ul className="space-y-2.5">
+            <ul className="space-y-3">
               <li>
-                <Link href={`/${locale}/privacy`} className="text-sm text-muted hover:text-gold transition-colors">
-                  {t("privacy")}
+                <Link href={`/${locale}/privacy`} className="text-sm text-white/45 hover:text-white transition-colors">
+                  {isDE ? "Datenschutz" : "Privacy"}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/terms`} className="text-sm text-muted hover:text-gold transition-colors">
-                  {t("terms")}
+                <Link href={`/${locale}/terms`} className="text-sm text-white/45 hover:text-white transition-colors">
+                  {isDE ? "AGB" : "Terms"}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/imprint`} className="text-sm text-muted hover:text-gold transition-colors">
-                  {t("imprint")}
+                <Link href={`/${locale}/imprint`} className="text-sm text-white/45 hover:text-white transition-colors">
+                  {isDE ? "Impressum" : "Imprint"}
                 </Link>
               </li>
             </ul>
           </div>
 
           {/* Contact */}
-          <div>
-            <h4 className="text-xs tracking-widest uppercase text-ink font-semibold mb-4">
+          <div className="md:col-span-4">
+            <h4 className="text-[9px] tracking-[0.35em] uppercase text-white/25 font-semibold mb-5">
               {isDE ? "Kontakt" : "Contact"}
             </h4>
-            <ul className="space-y-2.5 text-sm text-muted">
-              <li>hello@visuallabs.at</li>
-              <li>Wien, Österreich</li>
-              <li className="pt-1">
-                <a href="mailto:hello@visuallabs.at" className="text-gold hover:text-gold-dark transition-colors text-xs tracking-widest uppercase font-medium">
-                  {isDE ? "Schreib uns →" : "Contact us →"}
-                </a>
-              </li>
-            </ul>
+            <p className="text-sm text-white/45">hello@visuallabs.at</p>
+            <p className="text-sm text-white/45 mt-1">Wien, Österreich</p>
+            <a
+              href="mailto:hello@visuallabs.at"
+              className="inline-block mt-5 text-[9px] tracking-[0.35em] uppercase text-gold hover:text-gold-light transition-colors font-medium"
+            >
+              {isDE ? "Schreib uns →" : "Get in touch →"}
+            </a>
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-xs text-muted">{t("copyright")}</p>
-          <p className="text-xs text-muted">
+        {/* Bottom bar */}
+        <div className="mt-16 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p className="text-[11px] text-white/20">
+            © {new Date().getFullYear()} VisualLabs.{" "}
+            {isDE ? "Alle Rechte vorbehalten." : "All rights reserved."}
+          </p>
+          <p className="text-[11px] text-white/20">
             {isDE ? "Hergestellt in Österreich 🇦🇹" : "Made in Austria 🇦🇹"}
           </p>
         </div>
