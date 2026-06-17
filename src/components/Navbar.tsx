@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ShoppingBag, Menu, X, Globe } from "lucide-react";
+import { ShoppingBag, Menu, X, Globe, Search, User } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useCart } from "@/lib/cart-store";
 
 const categories = [
-  { id: "automotive", key: "automotive" as const },
-  { id: "modern-art", key: "modernArt" as const },
-  { id: "street", key: "street" as const },
-  { id: "design", key: "design" as const },
+  { id: "automotive",  key: "automotive" as const },
+  { id: "modern-art",  key: "modernArt"  as const },
+  { id: "street",      key: "street"     as const },
+  { id: "design",      key: "design"     as const },
 ];
 
 export default function Navbar({ locale }: { locale: string }) {
@@ -25,17 +26,17 @@ export default function Navbar({ locale }: { locale: string }) {
   const switchLocalePath = pathname.replace(`/${locale}`, `/${otherLocale}`);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50">
+    <div className="fixed left-0 right-0 top-0 z-50">
       {/* Announcement bar */}
-      <div className="bg-[#0d0d0d] text-white text-center h-9 flex items-center justify-center px-4">
-        <p className="text-[10px] tracking-[0.3em] uppercase text-white/50">
+      <div className="flex h-9 items-center justify-center bg-charcoal px-4">
+        <p className="text-[10px] uppercase tracking-[0.35em] text-white/40">
           {locale === "de"
             ? "Kostenloser Versand ab €75 · Premium Qualität · Druck auf Bestellung"
             : "Free shipping over €75  ·  Premium Quality  ·  Printed on Demand"}
@@ -44,91 +45,91 @@ export default function Navbar({ locale }: { locale: string }) {
 
       {/* Main header */}
       <header
-        className={`transition-all duration-300 ${
-          scrolled
-            ? "bg-white/95 backdrop-blur-sm border-b border-border shadow-sm"
-            : "bg-transparent"
+        className={`bg-white transition-all duration-300 ${
+          scrolled ? "border-b border-border shadow-[0_1px_12px_rgba(0,0,0,0.06)]" : "border-b border-border/60"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="relative flex items-center justify-between h-[72px]">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="relative flex h-[68px] items-center justify-between">
 
-            {/* Left: desktop nav */}
-            <nav className="hidden md:flex items-center gap-8">
+            {/* Left: desktop category nav */}
+            <nav className="hidden items-center gap-8 md:flex">
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/${locale}/shop/${cat.id}`}
-                  className={`text-[11px] tracking-[0.2em] uppercase font-medium transition-colors gold-underline ${
-                    scrolled
-                      ? "text-ink-soft hover:text-gold"
-                      : "text-white/65 hover:text-white"
-                  }`}
+                  className="gold-underline text-[11px] font-medium uppercase tracking-[0.2em] text-ink-soft transition-colors hover:text-gold"
                 >
                   {t(cat.key)}
                 </Link>
               ))}
             </nav>
 
-            {/* Center: logo — absolute so it's truly centered regardless of left/right widths */}
+            {/* Center: logo (absolute so it's always precisely centred) */}
             <Link
               href={`/${locale}`}
-              className="absolute left-1/2 -translate-x-1/2 z-10"
+              className="absolute left-1/2 z-10 -translate-x-1/2"
               onClick={() => setMobileOpen(false)}
             >
-              <span
-                className={`font-bold tracking-[0.3em] text-base transition-colors ${
-                  scrolled ? "text-ink" : "text-white"
-                }`}
-              >
-                VISUAL<span className="text-gold">LABS</span>
-              </span>
+              <Image
+                src="/logo-mark.png"
+                alt="VisualLabs"
+                width={132}
+                height={30}
+                priority
+                className="h-[26px] w-auto transition-opacity hover:opacity-70 sm:h-[30px]"
+              />
             </Link>
 
-            {/* Right: language + cart + burger */}
-            <div className="flex items-center gap-3 ml-auto">
+            {/* Right: icon cluster */}
+            <div className="ml-auto flex items-center gap-0.5">
+              {/* Search */}
+              <Link
+                href={`/${locale}/shop/automotive`}
+                aria-label="Search"
+                className="rounded-sm p-2.5 text-ink-soft transition-colors hover:text-gold"
+              >
+                <Search size={18} strokeWidth={1.6} />
+              </Link>
+
+              {/* Account */}
+              <button
+                aria-label="Account"
+                className="rounded-sm p-2.5 text-ink-soft transition-colors hover:text-gold"
+              >
+                <User size={18} strokeWidth={1.6} />
+              </button>
+
+              {/* Language switcher */}
               <Link
                 href={switchLocalePath}
-                className={`hidden md:flex items-center gap-1.5 text-[10px] uppercase font-medium border rounded-full px-3 py-1.5 transition-colors ${
-                  scrolled
-                    ? "text-muted hover:text-gold border-border"
-                    : "text-white/50 hover:text-white border-white/15"
-                }`}
+                className="mx-1 hidden items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[10px] font-medium uppercase text-muted transition-colors hover:border-gold hover:text-gold md:flex"
               >
                 <Globe size={11} />
                 {otherLocale}
               </Link>
 
+              {/* Cart */}
               <button
                 onClick={openCart}
-                className={`relative p-2 transition-colors ${
-                  scrolled
-                    ? "text-ink-soft hover:text-gold"
-                    : "text-white/70 hover:text-white"
-                }`}
+                className="relative p-2.5 text-ink-soft transition-colors hover:text-gold"
                 aria-label="Open cart"
               >
-                <ShoppingBag size={20} strokeWidth={1.5} />
+                <ShoppingBag size={18} strokeWidth={1.6} />
                 {itemCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 bg-gold text-white text-[10px] min-w-[18px] h-[18px] rounded-full flex items-center justify-center font-bold leading-none px-1">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold leading-none text-white">
                     {itemCount}
                   </span>
                 )}
               </button>
 
+              {/* Mobile burger */}
               <button
-                className={`md:hidden p-2 transition-colors ${
-                  scrolled
-                    ? "text-ink-soft hover:text-gold"
-                    : "text-white/70 hover:text-white"
-                }`}
+                className="p-2.5 text-ink-soft transition-colors hover:text-gold md:hidden"
                 onClick={() => setMobileOpen(!mobileOpen)}
+                aria-label="Toggle menu"
               >
-                {mobileOpen ? (
-                  <X size={20} strokeWidth={1.5} />
-                ) : (
-                  <Menu size={20} strokeWidth={1.5} />
-                )}
+                {mobileOpen ? <X size={20} strokeWidth={1.6} /> : <Menu size={20} strokeWidth={1.6} />}
               </button>
             </div>
           </div>
@@ -136,27 +137,27 @@ export default function Navbar({ locale }: { locale: string }) {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden bg-white border-t border-border animate-fade-in">
-            <div className="px-6 py-6 space-y-1">
+          <div className="animate-slide-down border-t border-border bg-white md:hidden">
+            <div className="space-y-0 px-6 py-4">
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/${locale}/shop/${cat.id}`}
-                  className="flex items-center justify-between py-3.5 text-sm text-ink-soft hover:text-gold transition-colors border-b border-border last:border-0"
+                  className="flex items-center justify-between border-b border-border py-4 text-sm text-ink-soft transition-colors last:border-0 hover:text-gold"
                   onClick={() => setMobileOpen(false)}
                 >
-                  <span className="tracking-wide">{t(cat.key)}</span>
-                  <span className="text-muted text-xs">→</span>
+                  <span className="font-medium tracking-wide">{t(cat.key)}</span>
+                  <span className="text-xs text-muted">→</span>
                 </Link>
               ))}
-              <div className="pt-4 flex items-center justify-between">
+              <div className="flex items-center justify-between pt-4">
                 <Link
                   href={switchLocalePath}
-                  className="flex items-center gap-1.5 text-[10px] text-muted hover:text-gold transition-colors uppercase tracking-widest"
+                  className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-muted transition-colors hover:text-gold"
                   onClick={() => setMobileOpen(false)}
                 >
                   <Globe size={11} />
-                  {otherLocale}
+                  {otherLocale === "de" ? "Deutsch" : "English"}
                 </Link>
               </div>
             </div>

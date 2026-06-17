@@ -22,13 +22,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: #f5f5f5; }
-::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 3px; }
+/* ─── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 4px; }
+::-webkit-scrollbar-track  { background: #f5f5f5; }
+::-webkit-scrollbar-thumb  { background: #d0d0d0; border-radius: 2px; }
 ::-webkit-scrollbar-thumb:hover { background: #c8a96e; }
 
-/* Gold underline hover */
+/* ─── Gold underline hover ─────────────────────────────── */
 .gold-underline { position: relative; }
 .gold-underline::after {
   content: "";
@@ -42,33 +42,75 @@ body {
 }
 .gold-underline:hover::after { width: 100%; }
 
-/* Aspect ratios */
+/* ─── Aspect ratios ────────────────────────────────────── */
 .aspect-poster { aspect-ratio: 3 / 4; }
 
-/* Marquee */
+/* ─── Checkered backdrop (category cards) ──────────────── */
+.bg-checkered {
+  background-color: #ffffff;
+  background-image:
+    conic-gradient(#efeeec 25%, #ffffff 0 50%, #efeeec 0 75%, #ffffff 0);
+  background-size: 26px 26px;
+}
+
+/* ─── Marquee ──────────────────────────────────────────── */
 .marquee-track {
   display: flex;
   white-space: nowrap;
-  animation: marquee 35s linear infinite;
+  animation: marquee 38s linear infinite;
   will-change: transform;
 }
+.marquee-track:hover { animation-play-state: paused; }
 
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
 
-/* Tilt helpers */
+/* ─── Hero text entrance (CSS, no JS required) ─────────── */
+.hero-text {
+  opacity: 0;
+  animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Fade-up utility ──────────────────────────────────── */
+.animate-fade-up {
+  animation: fadeUp 0.7s ease-out forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Tilt helpers ─────────────────────────────────────── */
 .tilt-left  { transform: rotate(-4deg); }
 .tilt-right { transform: rotate(4deg); }
 
-/* Input focus */
+/* ─── Input / select focus ─────────────────────────────── */
 input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  box-shadow: 0 0 0 2px #c8a96e40;
+  box-shadow: 0 0 0 2px rgba(200, 169, 110, 0.25);
 }
 
-/* Smooth image transitions */
+/* ─── Image hover ──────────────────────────────────────── */
 img { transition: transform 0.7s ease; }
+
+/* ─── Button base ──────────────────────────────────────── */
+button { cursor: pointer; }
+
+/* ─── Smooth shadow on card hover ─────────────────────── */
+.card-hover {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.card-hover:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
