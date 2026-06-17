@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServiceClient } from "@/lib/supabase/server";
 import { VARIANT_PRICES, GELATO_SKUS, PAPER_SIZES, FRAME_COLORS } from "@/lib/constants";
-import { detectCategory, gelatoUidToSize } from "@/lib/gelato-category";
+import { detectCategory, gelatoUidToVariant } from "@/lib/gelato-category";
+import { upgradeImageUrl } from "@/lib/utils";
 import type { PaperSize, FrameColor } from "@/lib/types";
 
 const GELATO_API_KEY = process.env.GELATO_API_KEY!;
@@ -68,7 +69,10 @@ export async function GET(req: NextRequest) {
   const enriched = products.map((p) => ({
     id: p.id,
     title: p.title,
-    imageUrl: p.externalThumbnailUrl || p.externalPreviewUrl || p.previewUrl || "",
+    imageUrl: upgradeImageUrl(
+      p.externalPreviewUrl || p.previewUrl || p.externalThumbnailUrl || "",
+      600
+    ),
     category: detectCategory(p.title),
     variantCount: p.variants?.length ?? 0,
     alreadyImported: importedIds.has(p.id),
@@ -132,11 +136,14 @@ export async function POST(req: NextRequest) {
       }
 
       const category = detectCategory(gelatoProduct.title);
-      const imageUrl =
-        gelatoProduct.externalThumbnailUrl ||
+      // Prefer the full-resolution preview over the small thumbnail, then upgrade
+      const imageUrl = upgradeImageUrl(
         gelatoProduct.externalPreviewUrl ||
-        gelatoProduct.previewUrl ||
-        "";
+          gelatoProduct.previewUrl ||
+          gelatoProduct.externalThumbnailUrl ||
+          "",
+        1600
+      );
 
       // Clean title (remove suffix patterns like " - Matte Poster")
       const cleanTitle = gelatoProduct.title
@@ -160,27 +167,26 @@ export async function POST(req: NextRequest) {
 
       if (productError || !product) throw new Error(productError?.message ?? "Insert failed");
 
-      // Build variant map from Gelato variants (A1-A4 no-frame)
-      const gelatoVariantBySize: Partial<Record<PaperSize, { gelato_variant_id: string; productUid: string }>> = {};
+      // Map ALL Gelato variants (up to 20) by exact productUid lookup
+      const gelatoVariantMap: Partial<Record<string, string>> = {}; // "SIZE-FRAME" → gelato_variant_id
       for (const v of gelatoProduct.variants ?? []) {
-        const size = gelatoUidToSize(v.productUid);
-        if (size) {
-          gelatoVariantBySize[size] = { gelato_variant_id: v.id, productUid: v.productUid };
+        const match = gelatoUidToVariant(v.productUid);
+        if (match) {
+          gelatoVariantMap[`${match.size}-${match.frame}`] = v.id;
         }
       }
 
-      // Create all 20 variants (A1-A4 × 5 frames)
+      // Create all 20 local variants with gelato_variant_id where available
       const variants = [];
       for (const size of PAPER_SIZES) {
         for (const frame of FRAME_COLORS) {
-          const gelatoInfo = frame === "no-frame" ? gelatoVariantBySize[size] : undefined;
           variants.push({
             product_id: product.id,
             size,
             frame,
             price: VARIANT_PRICES[size as PaperSize][frame as FrameColor],
             gelato_sku: GELATO_SKUS[size as PaperSize][frame as FrameColor],
-            gelato_variant_id: gelatoInfo?.gelato_variant_id ?? null,
+            gelato_variant_id: gelatoVariantMap[`${size}-${frame}`] ?? null,
           });
         }
       }
@@ -204,4 +210,77 @@ export async function POST(req: NextRequest) {
   const errors = results.filter((r) => r.status === "error").length;
 
   return NextResponse.json({ results, imported, skipped, errors });
+}
+
+/**
+ * PATCH /api/admin/gelato/sync
+ *
+ * Re-sync gelato_variant_id for all already-imported products.
+ * Call this once to backfill framed variant IDs for existing products.
+ */
+export async function PATCH() {
+  if (!checkAuth()) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const supabase = createServiceClient();
+
+  // Load all imported products
+  const { data: importedProducts } = await supabase
+    .from("products")
+    .select("id, gelato_product_id, image_url")
+    .not("gelato_product_id", "is", null);
+
+  if (!importedProducts?.length) {
+    return NextResponse.json({ updated: 0, message: "Keine importierten Produkte gefunden." });
+  }
+
+  let totalUpdated = 0;
+
+  for (const product of importedProducts) {
+    try {
+      const res = await fetch(
+        `${GELATO_BASE}/stores/${GELATO_STORE_ID}/products/${product.gelato_product_id}`,
+        { headers: { "X-API-KEY": GELATO_API_KEY } }
+      );
+      if (!res.ok) continue;
+
+      const gProduct: GelatoProduct = await res.json();
+
+      // Update variant IDs
+      for (const v of gProduct.variants ?? []) {
+        const match = gelatoUidToVariant(v.productUid);
+        if (!match) continue;
+
+        const { error: updateError } = await supabase
+          .from("variants")
+          .update({ gelato_variant_id: v.id })
+          .eq("product_id", product.id)
+          .eq("size", match.size)
+          .eq("frame", match.frame);
+
+        if (!updateError) totalUpdated++;
+      }
+
+      // Update product mockup image if Gelato has a better one
+      const freshImageUrl = upgradeImageUrl(
+        gProduct.externalPreviewUrl ||
+          gProduct.previewUrl ||
+          gProduct.externalThumbnailUrl ||
+          "",
+        1600
+      );
+
+      if (freshImageUrl && product.image_url !== freshImageUrl) {
+        await supabase
+          .from("products")
+          .update({ image_url: freshImageUrl })
+          .eq("id", product.id);
+      }
+    } catch {
+      // Non-fatal — skip this product
+    }
+  }
+
+  return NextResponse.json({ updated: totalUpdated, products: importedProducts.length });
 }

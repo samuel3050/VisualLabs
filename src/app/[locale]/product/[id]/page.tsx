@@ -6,6 +6,7 @@ import type { Product } from "@/lib/types";
 import ProductVariantSelector from "@/components/ProductVariantSelector";
 import { Truck, RotateCcw, Shield, ImageIcon } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants";
+import { upgradeImageUrl } from "@/lib/utils";
 
 export default async function ProductPage({
   params,
@@ -31,7 +32,7 @@ export default async function ProductPage({
   return (
     <div className="min-h-screen bg-white">
       {/* Breadcrumb */}
-      <div className="bg-bg-soft border-b border-border pt-[88px]">
+      <div className="bg-bg-soft border-b border-border pt-[112px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <nav className="flex items-center gap-2 text-xs text-muted">
             <Link href={`/${locale}`} className="hover:text-gold transition-colors">
@@ -52,14 +53,15 @@ export default async function ProductPage({
 
           {/* Image */}
           <div className="sticky top-28">
-            <div className="relative aspect-[3/4] bg-bg-soft rounded-sm overflow-hidden border border-border shadow-sm">
+            <div className="relative aspect-[3/4] bg-bg-soft rounded-sm overflow-hidden">
               {p.image_url ? (
                 <Image
-                  src={p.image_url}
+                  src={upgradeImageUrl(p.image_url, 1600)}
                   alt={p.name}
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
+                  quality={95}
                   priority
                 />
               ) : (
@@ -68,13 +70,6 @@ export default async function ProductPage({
                   <p className="text-xs text-muted">{p.name}</p>
                 </div>
               )}
-            </div>
-
-            {/* Thumbnails placeholder */}
-            <div className="flex gap-2 mt-3">
-              <div className="w-16 h-20 bg-bg-soft rounded border border-border-dark" />
-              <div className="w-16 h-20 bg-bg-soft rounded border border-border" />
-              <div className="w-16 h-20 bg-bg-soft rounded border border-border" />
             </div>
           </div>
 

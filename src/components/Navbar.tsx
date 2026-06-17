@@ -38,16 +38,16 @@ export default function Navbar({ locale }: { locale: string }) {
       {/* Main nav */}
       <header className="bg-white border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-20">
 
             {/* Logo */}
-            <Link href={`/${locale}`} className="flex-shrink-0">
+            <Link href={`/${locale}`} className="flex-shrink-0 -my-2">
               <Image
                 src="/logo.png"
                 alt="VisualLabs"
-                width={160}
-                height={44}
-                className="object-contain h-9 w-auto"
+                width={280}
+                height={140}
+                className="object-contain h-16 w-auto"
                 priority
               />
             </Link>

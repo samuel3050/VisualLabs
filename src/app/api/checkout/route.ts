@@ -68,11 +68,11 @@ export async function POST(req: NextRequest) {
       cancel_url: `${baseUrl}/${locale}`,
       metadata: {
         locale,
+        // Keep compact: the webhook re-fetches gelato_sku / pdf_url / etc. from the
+        // DB by variant_id. Stripe caps each metadata value at 500 chars.
         items: JSON.stringify(
           items.map((i) => ({
-            product_id: i.product.id,
             variant_id: i.variant.id,
-            gelato_sku: i.variant.gelato_sku,
             quantity: i.quantity,
           }))
         ),

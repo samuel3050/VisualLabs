@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, upgradeImageUrl } from "@/lib/utils";
 
 interface Props {
   product: Product;
@@ -20,14 +20,15 @@ export default function ProductCard({ product, locale }: Props) {
   return (
     <Link href={`/${locale}/product/${product.id}`} className="group block">
       {/* Image area */}
-      <div className="relative aspect-poster bg-bg-soft overflow-hidden rounded-sm border border-border">
+      <div className="relative aspect-poster bg-bg-soft overflow-hidden rounded-sm">
         {product.image_url ? (
           <Image
-            src={product.image_url}
+            src={upgradeImageUrl(product.image_url)}
             alt={product.name}
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+            quality={90}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">

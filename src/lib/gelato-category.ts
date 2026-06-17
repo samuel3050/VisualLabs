@@ -1,4 +1,5 @@
-import type { Category } from "./types";
+import type { Category, PaperSize, FrameColor } from "./types";
+import { GELATO_SKUS, PAPER_SIZES, FRAME_COLORS } from "./constants";
 
 const AUTOMOTIVE_KEYWORDS = [
   "porsche", "bmw", "mercedes", "ferrari", "lamborghini", "mclaren", "audi",
@@ -7,7 +8,7 @@ const AUTOMOTIVE_KEYWORDS = [
   "rolls", "aston", "maserati", "ford", "dodge", "chevrolet", "volkswagen",
   "gt3", "gt4", "turbo", "nsx", "supra", "skyline", "impreza", "evo",
   "cayman", "taycan", "gullwing", "automotive", "car", "auto", "vehicle",
-  "rennwagen", "sportwagen",
+  "rennwagen", "sportwagen", "range rover", "range", "rover", "lancer",
 ];
 
 const STREET_KEYWORDS = [
@@ -20,7 +21,8 @@ const DESIGN_KEYWORDS = [
   "bauhaus", "brutalism", "typography", "alphabet", "letter", "font",
   "graphic design", "propaganda", "vintage", "retro", "soviet", "futurism",
   "constructivism", "poster design", "aperol", "campari", "italian",
-  "aperitif", "food", "drink", "nuances", "atelier",
+  "aperitif", "food", "drink", "nuances", "atelier", "abstract", "earth tones",
+  "geometric", "minimal",
 ];
 
 export function detectCategory(title: string): Category {
@@ -33,15 +35,24 @@ export function detectCategory(title: string): Category {
   return "modern-art";
 }
 
-// Map Gelato productUid → our size
-export function gelatoUidToSize(productUid: string): "A1" | "A2" | "A3" | "A4" | null {
-  if (productUid.includes("_a1_") || productUid.includes("-a1-")) return "A1";
-  if (productUid.includes("_a2_") || productUid.includes("-a2-")) return "A2";
-  if (productUid.includes("_a3_") || productUid.includes("-a3-")) return "A3";
-  if (productUid.includes("_a4_") || productUid.includes("8x12")) return "A4";
-  if (productUid.includes("a1")) return "A1";
-  if (productUid.includes("a2")) return "A2";
-  if (productUid.includes("a3")) return "A3";
-  if (productUid.includes("a4")) return "A4";
+/**
+ * Map a Gelato productUid exactly to { size, frame }.
+ * Uses the GELATO_SKUS table — works for both no-frame and framed variants.
+ */
+export function gelatoUidToVariant(
+  productUid: string
+): { size: PaperSize; frame: FrameColor } | null {
+  for (const size of PAPER_SIZES) {
+    for (const frame of FRAME_COLORS) {
+      if (GELATO_SKUS[size][frame] === productUid) {
+        return { size, frame };
+      }
+    }
+  }
   return null;
+}
+
+/** Convenience wrapper — returns only the size (kept for compatibility). */
+export function gelatoUidToSize(productUid: string): PaperSize | null {
+  return gelatoUidToVariant(productUid)?.size ?? null;
 }

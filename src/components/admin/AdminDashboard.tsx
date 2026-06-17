@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Plus, LogOut, Pencil, Trash2, ExternalLink, RefreshCw, Package } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Plus, LogOut, Pencil, Trash2, ExternalLink, RefreshCw, Package, Upload, Loader2 } from "lucide-react";
 import AdminUploadForm from "./AdminUploadForm";
 import GelatoSyncPanel from "./GelatoSyncPanel";
 import type { Product } from "@/lib/types";
@@ -16,6 +16,12 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("products");
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pushingId, setPushingId] = useState<string | null>(null);
+  const [pushError, setPushError] = useState<string | null>(null);
+  const [resyncing, setResyncing] = useState(false);
+  const [resyncResult, setResyncResult] = useState<string | null>(null);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+  const pendingPushProductId = useRef<string | null>(null);
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -35,6 +41,53 @@ export default function AdminDashboard() {
   const handleLogout = async () => {
     await fetch("/api/admin/auth", { method: "DELETE" });
     window.location.href = "/admin/login";
+  };
+
+  const handleResyncAll = async () => {
+    setResyncing(true);
+    setResyncResult(null);
+    try {
+      const res = await fetch("/api/admin/gelato/sync", { method: "PATCH" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Fehler");
+      setResyncResult(`${data.updated} Varianten-IDs aktualisiert (${data.products} Produkte).`);
+      await fetchProducts();
+    } catch (err) {
+      setResyncResult(`Fehler: ${err instanceof Error ? err.message : "Unbekannt"}`);
+    } finally {
+      setResyncing(false);
+    }
+  };
+
+  const handlePushVariants = (productId: string) => {
+    pendingPushProductId.current = productId;
+    setPushError(null);
+    pdfInputRef.current?.click();
+  };
+
+  const handlePdfSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const productId = pendingPushProductId.current;
+    if (!file || !productId) return;
+
+    setPushingId(productId);
+    setPushError(null);
+    const fd = new FormData();
+    fd.append("productId", productId);
+    fd.append("pdf", file);
+
+    try {
+      const res = await fetch("/api/admin/gelato/push-variants", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Fehler beim Pushen");
+      await fetchProducts();
+    } catch (err) {
+      setPushError(err instanceof Error ? err.message : "Unbekannter Fehler");
+    } finally {
+      setPushingId(null);
+      pendingPushProductId.current = null;
+      if (pdfInputRef.current) pdfInputRef.current.value = "";
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -135,6 +188,15 @@ export default function AdminDashboard() {
                   Aktualisieren
                 </button>
                 <button
+                  onClick={handleResyncAll}
+                  disabled={resyncing}
+                  className="flex items-center gap-2 text-xs text-muted hover:text-gold transition-colors py-2 px-3 border border-border rounded-sm bg-white disabled:opacity-50"
+                  title="Gelato Varianten-IDs für alle importierten Produkte neu synchronisieren"
+                >
+                  {resyncing ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+                  Varianten re-sync
+                </button>
+                <button
                   onClick={() => setActiveTab("upload")}
                   className="flex items-center gap-2 bg-gold hover:bg-gold-dark text-white text-xs font-bold tracking-widest uppercase px-4 py-2.5 transition-colors rounded-sm shadow-sm"
                 >
@@ -180,7 +242,7 @@ export default function AdminDashboard() {
                       <th className="px-5 py-3.5 text-left text-xs tracking-widest uppercase text-muted font-semibold">Name</th>
                       <th className="px-5 py-3.5 text-left text-xs tracking-widest uppercase text-muted font-semibold">Kategorie</th>
                       <th className="px-5 py-3.5 text-left text-xs tracking-widest uppercase text-muted font-semibold">Varianten</th>
-                      <th className="px-5 py-3.5 text-left text-xs tracking-widest uppercase text-muted font-semibold">Gelato</th>
+                      <th className="px-5 py-3.5 text-left text-xs tracking-widest uppercase text-muted font-semibold">Druck</th>
                       <th className="px-5 py-3.5 text-left text-xs tracking-widest uppercase text-muted font-semibold w-28">Aktionen</th>
                     </tr>
                   </thead>
@@ -188,7 +250,7 @@ export default function AdminDashboard() {
                     {products.map((product) => (
                       <tr key={product.id} className="hover:bg-bg-soft transition-colors">
                         <td className="px-5 py-3">
-                          <div className="w-10 h-14 relative bg-bg-soft rounded overflow-hidden border border-border">
+                          <div className="w-10 h-14 relative bg-bg-soft rounded overflow-hidden">
                             {product.image_url ? (
                               <Image
                                 src={product.image_url}
@@ -213,14 +275,37 @@ export default function AdminDashboard() {
                         </td>
                         <td className="px-5 py-3 text-muted text-xs">{product.variants?.length ?? 0}/20</td>
                         <td className="px-5 py-3">
-                          {product.gelato_product_id ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs text-green-600 font-medium">
-                              <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                              Sync
-                            </span>
-                          ) : (
-                            <span className="text-xs text-muted">Manuell</span>
-                          )}
+                          {(() => {
+                            const hasPdf = !!product.pdf_url;
+                            const syncedCount = product.variants?.filter((v) => v.gelato_variant_id).length ?? 0;
+
+                            if (hasPdf) {
+                              return (
+                                <span
+                                  className="inline-flex items-center gap-1.5 text-xs text-green-600 font-medium"
+                                  title="Druckdatei vorhanden — alle 20 Varianten über Gelato Order API erfüllbar"
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                                  Druckfertig
+                                </span>
+                              );
+                            }
+                            return (
+                              <button
+                                onClick={() => handlePushVariants(product.id)}
+                                disabled={pushingId === product.id}
+                                className="inline-flex items-center gap-1 text-xs text-amber-600 hover:text-gold border border-amber-200 hover:border-gold bg-amber-50 hover:bg-gold/5 px-2 py-1 rounded-sm transition-colors"
+                                title="Druck-PDF hochladen → alle 20 Varianten werden erfüllbar"
+                              >
+                                {pushingId === product.id ? (
+                                  <Loader2 size={10} className="animate-spin" />
+                                ) : (
+                                  <Upload size={10} />
+                                )}
+                                {syncedCount > 0 ? `${syncedCount}/20 · PDF` : "PDF hochladen"}
+                              </button>
+                            );
+                          })()}
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-1">
@@ -255,6 +340,26 @@ export default function AdminDashboard() {
               </div>
             )}
           </div>
+        )}
+
+        {resyncResult && (
+          <p className={`mt-3 text-xs px-3 py-2 rounded-sm border ${resyncResult.startsWith("Fehler") ? "text-red-500 bg-red-50 border-red-200" : "text-green-700 bg-green-50 border-green-200"}`}>
+            {resyncResult}
+          </p>
+        )}
+
+        {/* Hidden PDF input for push-variants action */}
+        <input
+          ref={pdfInputRef}
+          type="file"
+          accept=".pdf"
+          className="hidden"
+          onChange={handlePdfSelected}
+        />
+        {pushError && (
+          <p className="mt-3 text-xs text-red-500 bg-red-50 border border-red-200 rounded-sm px-3 py-2">
+            {pushError}
+          </p>
         )}
 
         {/* ─── GELATO SYNC TAB ───────────────────────────────── */}

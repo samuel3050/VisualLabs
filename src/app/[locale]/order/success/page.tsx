@@ -15,7 +15,7 @@ export default async function OrderSuccessPage({
   const orderNumber = session_id?.slice(-8).toUpperCase() ?? "—";
 
   return (
-    <div className="min-h-screen bg-bg-soft pt-[88px] flex items-center justify-center px-4 py-16">
+    <div className="min-h-screen bg-bg-soft pt-[112px] flex items-center justify-center px-4 py-16">
       <div className="max-w-lg w-full">
         {/* Success card */}
         <div className="bg-white border border-border rounded-sm shadow-sm p-10 text-center">

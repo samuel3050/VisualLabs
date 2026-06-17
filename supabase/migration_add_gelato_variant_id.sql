@@ -1,10 +1,9 @@
--- Run this in Supabase SQL Editor to add Gelato variant ID support
+-- Migration: Add gelato_variant_id to variants
+-- Run this in the Supabase SQL Editor if you created the DB before this column was added.
+
 ALTER TABLE public.variants
   ADD COLUMN IF NOT EXISTS gelato_variant_id text;
 
--- Also store gelato_store_product_id on products for ecommerce order API
-ALTER TABLE public.products
-  ADD COLUMN IF NOT EXISTS gelato_store_product_id text;
-
--- Index for fast lookup
-CREATE INDEX IF NOT EXISTS variants_gelato_variant_id_idx ON public.variants(gelato_variant_id);
+CREATE INDEX IF NOT EXISTS variants_gelato_variant_id_idx
+  ON public.variants(gelato_variant_id)
+  WHERE gelato_variant_id IS NOT NULL;

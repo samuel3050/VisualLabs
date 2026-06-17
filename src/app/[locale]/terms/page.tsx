@@ -5,7 +5,7 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
   const locale = params.locale;
 
   return (
-    <div className="min-h-screen bg-white pt-[88px]">
+    <div className="min-h-screen bg-white pt-[112px]">
       <div className="bg-bg-soft border-b border-border py-10">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <nav className="flex items-center gap-2 text-xs text-muted mb-4">

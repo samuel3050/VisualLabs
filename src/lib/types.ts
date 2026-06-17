@@ -10,6 +10,7 @@ export interface Variant {
   frame: FrameColor;
   price: number;
   gelato_sku: string;
+  gelato_variant_id?: string | null;
 }
 
 export interface Product {

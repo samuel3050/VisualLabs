@@ -25,6 +25,7 @@ create table if not exists public.variants (
   frame text not null check (frame in ('no-frame', 'white', 'black', 'wood', 'dark-wood')),
   price numeric(10,2) not null,
   gelato_sku text not null,
+  gelato_variant_id text,
   created_at timestamptz default now(),
   unique(product_id, size, frame)
 );

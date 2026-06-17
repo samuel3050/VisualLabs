@@ -33,7 +33,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
 /* ─── HERO ─────────────────────────────────────────────────────────────────── */
 function HeroSection({ isDE, locale }: { isDE: boolean; locale: string }) {
   return (
-    <section className="min-h-screen bg-bg-warm flex items-center pt-[88px]">
+    <section className="min-h-screen bg-bg-warm flex items-center pt-[112px]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 lg:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 

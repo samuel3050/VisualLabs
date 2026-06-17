@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServiceClient } from "@/lib/supabase/server";
 import { GELATO_SKUS, VARIANT_PRICES, PAPER_SIZES, FRAME_COLORS } from "@/lib/constants";
+import { slugify } from "@/lib/utils";
+import { gelatoLog } from "@/lib/gelato";
 import type { PaperSize, FrameColor } from "@/lib/types";
 
 function checkAuth() {
@@ -27,55 +29,71 @@ export async function GET() {
   return NextResponse.json({ products });
 }
 
+/**
+ * POST — create a new poster product.
+ *
+ * Flow (verified architecture):
+ *  1. Upload the print-ready PDF to Supabase storage  → product.pdf_url
+ *  2. Upload the preview image (what customers see)    → product.image_url
+ *  3. Create the product row + all 20 variants with prices + catalog UIDs
+ *
+ * The product is immediately purchasable in the VisualLabs store. Orders are
+ * fulfilled at checkout time via the Gelato Catalog Order API v4 using each
+ * variant's gelato_sku + the product's pdf_url. No Gelato store product or
+ * template is created here — that path produced empty, unpublishable shells.
+ */
 export async function POST(req: NextRequest) {
   if (!checkAuth()) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const supabase = createServiceClient();
-
   const formData = await req.formData();
-  const name = formData.get("name") as string;
-  const nameDe = formData.get("name_de") as string;
+  const name = (formData.get("name") as string)?.trim();
+  const nameDe = (formData.get("name_de") as string)?.trim();
   const category = formData.get("category") as string;
   const pdfFile = formData.get("pdf") as File | null;
   const previewFile = formData.get("preview") as File | null;
-  const pushToGelato = formData.get("pushToGelato") === "true";
 
-  if (!name || !pdfFile) {
-    return NextResponse.json({ error: "Name und PDF sind erforderlich" }, { status: 400 });
+  if (!name || !pdfFile || pdfFile.size === 0) {
+    return NextResponse.json(
+      { error: "Name und Druckdatei (PDF) sind erforderlich" },
+      { status: 400 }
+    );
   }
 
-  try {
-    // Upload PDF to Supabase Storage
-    const pdfBuffer = Buffer.from(await pdfFile.arrayBuffer());
-    const pdfPath = `products/${Date.now()}-${name.replace(/\s+/g, "-").toLowerCase()}.pdf`;
+  const safeName = slugify(name) || "poster";
+  gelatoLog("product_create_start", { name, category, hasPreview: !!previewFile });
 
+  try {
+    // 1. Upload print-ready PDF
+    const pdfBuffer = Buffer.from(await pdfFile.arrayBuffer());
+    const pdfPath = `products/${Date.now()}-${safeName}.pdf`;
     const { error: pdfError } = await supabase.storage
       .from("posters")
-      .upload(pdfPath, pdfBuffer, { contentType: "application/pdf" });
+      .upload(pdfPath, pdfBuffer, { contentType: "application/pdf", upsert: false });
+    if (pdfError) throw new Error(`PDF-Upload fehlgeschlagen: ${pdfError.message}`);
+    const pdfUrl = supabase.storage.from("posters").getPublicUrl(pdfPath).data.publicUrl;
+    gelatoLog("pdf_uploaded", { pdfPath });
 
-    if (pdfError) throw new Error(`PDF upload failed: ${pdfError.message}`);
-
-    const { data: pdfUrlData } = supabase.storage.from("posters").getPublicUrl(pdfPath);
-
-    // Upload preview image
+    // 2. Upload preview image (optional but recommended — this is the storefront image)
     let imageUrl = "";
-    if (previewFile) {
+    if (previewFile && previewFile.size > 0) {
       const imgBuffer = Buffer.from(await previewFile.arrayBuffer());
-      const imgPath = `previews/${Date.now()}-${name.replace(/\s+/g, "-").toLowerCase()}.jpg`;
-
+      const ext = (previewFile.name.split(".").pop() || "jpg").toLowerCase();
+      const imgPath = `previews/${Date.now()}-${safeName}.${ext}`;
       const { error: imgError } = await supabase.storage
         .from("posters")
-        .upload(imgPath, imgBuffer, { contentType: previewFile.type });
-
-      if (!imgError) {
-        const { data: imgUrlData } = supabase.storage.from("posters").getPublicUrl(imgPath);
-        imageUrl = imgUrlData.publicUrl;
+        .upload(imgPath, imgBuffer, { contentType: previewFile.type, upsert: false });
+      if (imgError) {
+        gelatoLog("preview_upload_warning", { error: imgError.message });
+      } else {
+        imageUrl = supabase.storage.from("posters").getPublicUrl(imgPath).data.publicUrl;
+        gelatoLog("preview_uploaded", { imgPath });
       }
     }
 
-    // Create product in DB
+    // 3. Create product row
     const { data: product, error: productError } = await supabase
       .from("products")
       .insert({
@@ -83,14 +101,13 @@ export async function POST(req: NextRequest) {
         name_de: nameDe || name,
         category,
         image_url: imageUrl,
-        pdf_url: pdfUrlData.publicUrl,
+        pdf_url: pdfUrl,
       })
       .select()
       .single();
+    if (productError) throw new Error(`Produkt anlegen fehlgeschlagen: ${productError.message}`);
 
-    if (productError) throw new Error(productError.message);
-
-    // Create 20 variants
+    // 4. Create all 20 variants (4 sizes × 5 frames) with verified catalog UIDs + prices
     const variants = [];
     for (const size of PAPER_SIZES) {
       for (const frame of FRAME_COLORS) {
@@ -103,45 +120,31 @@ export async function POST(req: NextRequest) {
         });
       }
     }
-
     const { error: variantError } = await supabase.from("variants").insert(variants);
-    if (variantError) throw new Error(variantError.message);
+    if (variantError) throw new Error(`Varianten anlegen fehlgeschlagen: ${variantError.message}`);
 
-    // Push to Gelato if requested
-    let gelatoProductId: string | null = null;
-    if (pushToGelato && process.env.GELATO_API_KEY) {
-      try {
-        gelatoProductId = await pushProductToGelato(
-          product.id,
-          name,
-          pdfUrlData.publicUrl,
-          imageUrl
-        );
-
-        if (gelatoProductId) {
-          await supabase
-            .from("products")
-            .update({ gelato_product_id: gelatoProductId })
-            .eq("id", product.id);
-        }
-      } catch (gelatoErr) {
-        console.error("Gelato push failed (non-fatal):", gelatoErr);
-      }
-    }
+    gelatoLog("product_create_ok", {
+      productId: product.id,
+      variants: variants.length,
+      fulfillable: true,
+    });
 
     return NextResponse.json({
-      product: { ...product, gelato_product_id: gelatoProductId },
+      product: { ...product, image_url: imageUrl },
       variantsCreated: variants.length,
+      fulfillable: true,
     });
   } catch (err) {
-    console.error("Product creation error:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Unbekannter Fehler" },
-      { status: 500 }
-    );
+    const msg = err instanceof Error ? err.message : "Unbekannter Fehler";
+    gelatoLog("product_create_error", { name, error: msg });
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
 
+/**
+ * PUT — update an existing product's metadata, and optionally replace its
+ * print file and/or preview image.
+ */
 export async function PUT(req: NextRequest) {
   if (!checkAuth()) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -150,76 +153,48 @@ export async function PUT(req: NextRequest) {
   const supabase = createServiceClient();
   const formData = await req.formData();
   const productId = formData.get("productId") as string;
-  const name = formData.get("name") as string;
-  const nameDe = formData.get("name_de") as string;
+  const name = (formData.get("name") as string)?.trim();
+  const nameDe = (formData.get("name_de") as string)?.trim();
   const category = formData.get("category") as string;
+  const pdfFile = formData.get("pdf") as File | null;
   const previewFile = formData.get("preview") as File | null;
 
   if (!productId) {
     return NextResponse.json({ error: "Product ID required" }, { status: 400 });
   }
 
+  const safeName = slugify(name) || "poster";
   const updates: Record<string, string> = { name, name_de: nameDe || name, category };
 
-  if (previewFile) {
-    const imgBuffer = Buffer.from(await previewFile.arrayBuffer());
-    const imgPath = `previews/${Date.now()}-${name.replace(/\s+/g, "-").toLowerCase()}.jpg`;
-
-    const { error: imgError } = await supabase.storage
-      .from("posters")
-      .upload(imgPath, imgBuffer, { contentType: previewFile.type });
-
-    if (!imgError) {
-      const { data: imgUrlData } = supabase.storage.from("posters").getPublicUrl(imgPath);
-      updates.image_url = imgUrlData.publicUrl;
+  try {
+    if (pdfFile && pdfFile.size > 0) {
+      const pdfBuffer = Buffer.from(await pdfFile.arrayBuffer());
+      const pdfPath = `products/${Date.now()}-${safeName}.pdf`;
+      const { error: pdfError } = await supabase.storage
+        .from("posters")
+        .upload(pdfPath, pdfBuffer, { contentType: "application/pdf", upsert: false });
+      if (pdfError) throw new Error(`PDF-Upload fehlgeschlagen: ${pdfError.message}`);
+      updates.pdf_url = supabase.storage.from("posters").getPublicUrl(pdfPath).data.publicUrl;
     }
+
+    if (previewFile && previewFile.size > 0) {
+      const imgBuffer = Buffer.from(await previewFile.arrayBuffer());
+      const ext = (previewFile.name.split(".").pop() || "jpg").toLowerCase();
+      const imgPath = `previews/${Date.now()}-${safeName}.${ext}`;
+      const { error: imgError } = await supabase.storage
+        .from("posters")
+        .upload(imgPath, imgBuffer, { contentType: previewFile.type, upsert: false });
+      if (!imgError) {
+        updates.image_url = supabase.storage.from("posters").getPublicUrl(imgPath).data.publicUrl;
+      }
+    }
+
+    const { error } = await supabase.from("products").update(updates).eq("id", productId);
+    if (error) throw new Error(error.message);
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Unbekannter Fehler";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
-
-  const { error } = await supabase.from("products").update(updates).eq("id", productId);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ ok: true });
-}
-
-async function pushProductToGelato(
-  productId: string,
-  name: string,
-  pdfUrl: string,
-  imageUrl: string
-): Promise<string | null> {
-  const sizes = [
-    { uid: "poster_21x30-cm_8-25x11-75-in", label: "A4" },
-    { uid: "poster_30x42-cm_11-75x16-5-in", label: "A3" },
-    { uid: "poster_42x60-cm_16-5x23-62-in", label: "A2" },
-    { uid: "poster_60x84-cm_23-62x33-07-in", label: "A1" },
-  ];
-
-  const gelatoVariants = sizes.map((size) => ({
-    productUid: GELATO_SKUS[size.label as PaperSize]["no-frame"],
-    title: `${name} — ${size.label}`,
-    files: [{ type: "default", url: pdfUrl }],
-    imagePlaceholders: imageUrl ? [{ name: "preview", printArea: "default", height: 2000, width: 1500 }] : undefined,
-  }));
-
-  const res = await fetch("https://ecommerce.gelatoapis.com/v1/stores/{store_id}/products", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-API-KEY": process.env.GELATO_API_KEY!,
-    },
-    body: JSON.stringify({
-      title: name,
-      description: `Premium poster print — ${name}`,
-      isVisibleInTheOnlineStore: true,
-      tags: ["poster", "visuallabs"],
-      variants: gelatoVariants,
-    }),
-  });
-
-  if (!res.ok) return null;
-  const data = await res.json();
-  return data.id ?? null;
 }

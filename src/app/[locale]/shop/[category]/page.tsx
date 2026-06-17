@@ -33,7 +33,7 @@ export default async function ShopCategoryPage({
   return (
     <div className="min-h-screen bg-white">
       {/* Breadcrumb */}
-      <div className="bg-bg-soft border-b border-border pt-[88px]">
+      <div className="bg-bg-soft border-b border-border pt-[112px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <nav className="flex items-center gap-2 text-xs text-muted">
             <Link href={`/${locale}`} className="hover:text-gold transition-colors">
