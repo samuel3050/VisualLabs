@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "gelato:create": "node scripts/gelato-create-product.mjs",
+    "gelato:self-test": "node scripts/gelato-create-product.mjs --self-test"
   },
   "dependencies": {
     "@stripe/stripe-js": "^9.8.0",
